@@ -36,7 +36,7 @@ object MySchoolInspector {
         out.appendLine("YUKI SCHOOL · ДИАГНОСТИКА")
         out.appendLine("Пакет: ${info.packageName}")
         out.appendLine("Версия: ${info.versionName ?: "не указана"}")
-        out.appendLine("versionCode: ${if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else @Suppress("DEPRECATION") info.versionCode.toLong()}")
+        @Suppress("DEPRECATION")\n        val versionCode = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()\n        out.appendLine("versionCode: $versionCode")
         out.appendLine()
         out.appendLine("ЭКСПОРТИРУЕМЫЕ КОМПОНЕНТЫ")
         out.appendLine("Это компоненты, которые Android объявляет доступными другим приложениям.")
