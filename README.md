@@ -1,17 +1,37 @@
 # Yuki School
 
-An Android companion for the Russian "Моя школа" app.
+Yuki School is an Android-first personal school companion built with Kotlin and Jetpack Compose.
 
-## Product direction
-- Kotlin + Jetpack Compose
-- Dark graphite UI with icy blue and violet accents
-- Local-first homework and document library
-- Import teacher attachments through Android's system share sheet / document picker
-- Manual timetable and grade tracking until an authorized integration is available
-- AI study helper as a later opt-in module
+## Version 1.0 scope
+
+- Dark graphite interface with ice-blue and violet accents.
+- Personal homework list: add tasks, subject, due-date text, notes, mark completed.
+- Grade journal: add marks, dates and notes; calculate the average of entered marks.
+- Local document library: import files from Android's document picker or share attachments into the app; copy imported files into app-private storage and open them with another installed app.
+- Study helper handoff: compose a structured, step-by-step explanation prompt and share it to an installed AI assistant.
 
 ## Important integration boundary
-This project does **not** automate Gosuslugi login, collect passwords, bypass authentication, scrape protected pages, or impersonate the official app. Direct account synchronization will only be added if an official, permitted student-facing API or integration is confirmed.
 
-## Current milestone
-MVP foundation: dashboard, homework list, local document import, and local persistence.
+This version does **not** claim automatic synchronization with the government "Моя школа" service. It imports files only when the user explicitly shares or selects them. Grades and homework can be entered manually. Direct service synchronization must wait for an official, permitted API or integration route. The app does not request or store Gosuslugi passwords, session cookies, or access tokens.
+
+## Technical
+
+- Native Android application (not a WebView wrapper).
+- Kotlin, Jetpack Compose, Material 3.
+- minSdk 26, targetSdk 35.
+- Version name 1.0.0, version code 100.
+- GitHub Actions builds a debug APK on pushes to `main`.
+
+## Build
+
+Open the project in Android Studio and run the `app` configuration, or run:
+
+```bash
+gradle assembleDebug
+```
+
+The CI artifact is named `yuki-school-debug` and is published after a successful workflow run.
+
+## Privacy
+
+Homework, grades and imported files are stored locally in the app's private storage. No school credentials are collected. Uninstalling the app removes its private local data unless Android backup restores it.
