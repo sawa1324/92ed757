@@ -44,6 +44,7 @@ private const val PREFS = "yuki_school_v1"
 data class SchoolFile(val name: String, val path: String, val mime: String)
 data class Homework(val id: Long, val title: String, val subject: String, val due: String, val note: String, val done: Boolean)
 data class SchoolGrade(val id: Long, val subject: String, val value: String, val date: String, val note: String)
+data class StudentProfile(val firstName: String, val lastName: String, val schoolClass: String)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); receiveFiles(intent); setContent { YukiSchoolApp() } }
@@ -80,6 +81,7 @@ private fun importFile(context: Context, uri: Uri) {
 @Composable
 fun YukiSchoolApp() {
     val context = LocalContext.current
+    var profile by remember { mutableStateOf(loadProfile(context)) }
     var tab by remember { mutableIntStateOf(0) }
     var files by remember { mutableStateOf(loadFiles(context)) }
     var tasks by remember { mutableStateOf(loadTasks(context)) }
@@ -91,6 +93,13 @@ fun YukiSchoolApp() {
         files = loadFiles(context)
     }
     MaterialTheme(colorScheme = darkColorScheme(primary = Ice, secondary = Violet, background = Bg, surface = Panel, surfaceVariant = Color(0xFF272D40), onSurface = Color.White, onBackground = Color.White, onSurfaceVariant = Muted)) {
+        if (profile == null) {
+            RegistrationScreen { first, last, schoolClass ->
+                val created = StudentProfile(first, last, schoolClass)
+                saveProfile(context, created)
+                profile = created
+            }
+        } else {
         Scaffold(containerColor = Bg, topBar = {
             TopAppBar(title = { Column {
                 Text("Yuki School", fontWeight = FontWeight.Bold, fontSize = 22.sp)
@@ -122,6 +131,28 @@ fun YukiSchoolApp() {
         }
         if (showGrade) GradeDialog({ showGrade = false }) { subject, value, date, note ->
             grades = grades + SchoolGrade(System.currentTimeMillis(), subject, value, date, note); saveGrades(context, grades); showGrade = false
+        }
+        }
+    }
+}
+
+@Composable
+private fun RegistrationScreen(onRegister: (String, String, String) -> Unit) {
+    var first by remember { mutableStateOf("") }
+    var last by remember { mutableStateOf("") }
+    var schoolClass by remember { mutableStateOf("") }
+    val valid = first.isNotBlank() && last.isNotBlank() && schoolClass.isNotBlank()
+    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Icon(Icons.Rounded.School, null, tint = Violet, modifier = Modifier.size(42.dp))
+            Text("Добро пожаловать", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Text("Создай профиль ученика в Yuki School", color = Muted)
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(first, { first = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Имя") }, singleLine = true)
+            OutlinedTextField(last, { last = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Фамилия") }, singleLine = true)
+            OutlinedTextField(schoolClass, { schoolClass = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Класс (например, 9А)") }, singleLine = true)
+            Button(onClick = { onRegister(first.trim(), last.trim(), schoolClass.trim()) }, enabled = valid, modifier = Modifier.fillMaxWidth()) { Text("Создать профиль") }
+            Text("Профиль хранится только на этом устройстве. Пароль и данные Госуслуг не нужны.", color = Muted, fontSize = 11.sp)
         }
     }
 }
@@ -280,6 +311,16 @@ private fun GradeDialog(close: () -> Unit, save: (String, String, String, String
         OutlinedTextField(date, { date = it }, label = { Text("Дата") }, singleLine = true)
         OutlinedTextField(note, { note = it }, label = { Text("Комментарий") }, singleLine = true)
     } }, confirmButton = { TextButton(onClick = { save(subject.trim(), value.trim(), date.trim(), note.trim()) }, enabled = subject.isNotBlank() && (value.toIntOrNull()?.let { it in 2..5 } == true)) { Text("Сохранить") } }, dismissButton = { TextButton(onClick = close) { Text("Отмена") } })
+}
+
+private fun loadProfile(c: Context): StudentProfile? = runCatching {
+    val raw = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("profile", null) ?: return null
+    val obj = JSONObject(raw)
+    StudentProfile(obj.getString("firstName"), obj.getString("lastName"), obj.getString("schoolClass"))
+}.getOrNull()
+private fun saveProfile(c: Context, profile: StudentProfile) {
+    val obj = JSONObject().put("firstName", profile.firstName).put("lastName", profile.lastName).put("schoolClass", profile.schoolClass)
+    c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("profile", obj.toString()).apply()
 }
 
 private fun average(grades: List<SchoolGrade>): String {
