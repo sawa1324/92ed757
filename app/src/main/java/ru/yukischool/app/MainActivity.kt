@@ -78,7 +78,7 @@ fun YukiSchoolApp() {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         uris.forEach { uri ->
             runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            val prefs = context.getSharedPreferences(PREFS, ComponentActivity.MODE_PRIVATE)
+            val prefs = context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
             val current = prefs.getStringSet(KEY_FILES, emptySet())?.toMutableSet() ?: mutableSetOf()
             current.add(uri.toString())
             prefs.edit().putStringSet(KEY_FILES, current).apply()
@@ -127,7 +127,7 @@ fun YukiSchoolApp() {
 }
 
 private fun loadFiles(context: android.content.Context): List<SchoolFile> {
-    val prefs = context.getSharedPreferences(PREFS, ComponentActivity.MODE_PRIVATE)
+    val prefs = context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
     return prefs.getStringSet(KEY_FILES, emptySet()).orEmpty().mapNotNull { raw ->
         runCatching {
             val uri = Uri.parse(raw)
