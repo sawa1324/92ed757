@@ -26,7 +26,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.FileProvider\nimport ru.yukischool.app.integration.MySchoolInspector
+import androidx.core.content.FileProvider
+import ru.yukischool.app.integration.MySchoolInspector
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -87,7 +88,8 @@ fun YukiSchoolApp() {
     var tasks by remember { mutableStateOf(loadTasks(context)) }
     var grades by remember { mutableStateOf(loadGrades(context)) }
     var showTask by remember { mutableStateOf(false) }
-    var showGrade by remember { mutableStateOf(false) }\n    var showSyncDiagnostics by remember { mutableStateOf(false) }
+    var showGrade by remember { mutableStateOf(false) }
+    var showSyncDiagnostics by remember { mutableStateOf(false) }
     var syncReport by remember { mutableStateOf("") }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         uris.forEach { uri -> runCatching { importFile(context, uri) } }
@@ -114,7 +116,9 @@ fun YukiSchoolApp() {
         }) { padding ->
             when (tab) {
                 0 -> HomeScreen(Modifier.padding(padding), tasks, grades, files.size, { tab = 1 }) {
-                    syncReport = MySchoolInspector.buildReport(context)\n                    showSyncDiagnostics = true\n                }
+                    syncReport = MySchoolInspector.buildReport(context)
+                    showSyncDiagnostics = true
+                }
                 1 -> HomeworkScreen(Modifier.padding(padding), tasks, { showTask = true }) { item ->
                     tasks = tasks.map { if (it.id == item.id) it.copy(done = !it.done) else it }; saveTasks(context, tasks)
                 }
@@ -194,7 +198,19 @@ private fun HomeScreen(modifier: Modifier, tasks: List<Homework>, grades: List<S
                 Text("ОТКРЫТЬ ЗАДАНИЯ  →", color = Ice, fontWeight = FontWeight.Bold, fontSize = 12.sp)
             }
         } }
-        item {\n            Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().clickable { inspectSchool() }) {\n                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {\n                    Icon(Icons.Rounded.Sync, null, tint = Ice)\n                    Column(Modifier.weight(1f)) {\n                        Text("Подключить «Мою школу»", fontWeight = FontWeight.SemiBold)\n                        Text("Проверить доступные интерфейсы приложения", color = Muted, fontSize = 11.sp)\n                    }\n                    Icon(Icons.Rounded.ChevronRight, null, tint = Muted)\n                }\n            }\n        }\n        item { Text("Ближайшие дела", color = Muted, fontWeight = FontWeight.SemiBold) }
+        item {
+            Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().clickable { inspectSchool() }) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(Icons.Rounded.Sync, null, tint = Ice)
+                    Column(Modifier.weight(1f)) {
+                        Text("Подключить «Мою школу»", fontWeight = FontWeight.SemiBold)
+                        Text("Проверить доступные интерфейсы приложения", color = Muted, fontSize = 11.sp)
+                    }
+                    Icon(Icons.Rounded.ChevronRight, null, tint = Muted)
+                }
+            }
+        }
+        item { Text("Ближайшие дела", color = Muted, fontWeight = FontWeight.SemiBold) }
         if (tasks.none { !it.done }) item { Text("Пока всё свободно. Добавь первое задание.", color = Muted) }
         items(tasks.filter { !it.done }.take(3)) { Text("• ${it.subject}: ${it.title} · ${it.due.ifBlank { "без срока" }}", color = Color.White) }
     }
@@ -292,7 +308,9 @@ private fun HelperScreen(modifier: Modifier) {
         Text("Сформулируй задачу или вопрос. Yuki School подготовит запрос для выбранного AI-помощника и передаст его через меню Android.", color = Muted)
         OutlinedTextField(value = question, onValueChange = { question = it }, modifier = Modifier.fillMaxWidth(), minLines = 5, label = { Text("Условие задачи или вопрос") }, placeholder = { Text("Например: объясни решение квадратного уравнения…") }, shape = RoundedCornerShape(16.dp))
         Button(onClick = {
-            val prompt = "Помоги разобраться с учебной задачей. Объясни решение пошагово, покажи ход рассуждений и проверь ответ. Не просто дай готовый результат.\n\n${question.trim()}"
+            val prompt = "Помоги разобраться с учебной задачей. Объясни решение пошагово, покажи ход рассуждений и проверь ответ. Не просто дай готовый результат.
+
+${question.trim()}"
             val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, prompt)
             context.startActivity(Intent.createChooser(intent, "Открыть учебного помощника"))
         }, enabled = question.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Icon(Icons.Rounded.AutoAwesome, null); Spacer(Modifier.width(8.dp)); Text("Разобрать задачу") }
