@@ -68,7 +68,7 @@ private fun importFile(context: Context, uri: Uri) {
     val ext = name.substringAfterLast('.', "bin").take(8).replace(Regex("[^A-Za-z0-9]"), "").ifBlank { "bin" }
     val dest = File(context.filesDir, "library/${System.currentTimeMillis()}.$ext")
     dest.parentFile?.mkdirs()
-    context.contentResolver.openInputStream(uri)?.use { input -> dest.outputStream().use(input::copyTo) } ?: return
+    context.contentResolver.openInputStream(uri)?.use { input -> dest.outputStream().use { output -> input.copyTo(output) } } ?: return
     val mime = context.contentResolver.getType(uri) ?: "application/octet-stream"
     val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     val arr = JSONArray(prefs.getString("files", "[]"))
