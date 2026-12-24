@@ -279,7 +279,7 @@ private fun GradeDialog(close: () -> Unit, save: (String, String, String, String
         OutlinedTextField(value, { value = it }, label = { Text("Оценка (2–5)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
         OutlinedTextField(date, { date = it }, label = { Text("Дата") }, singleLine = true)
         OutlinedTextField(note, { note = it }, label = { Text("Комментарий") }, singleLine = true)
-    } }, confirmButton = { TextButton(onClick = { save(subject.trim(), value.trim(), date.trim(), note.trim()) }, enabled = subject.isNotBlank() && value.toIntOrNull() in 2..5) { Text("Сохранить") } }, dismissButton = { TextButton(onClick = close) { Text("Отмена") } })
+    } }, confirmButton = { TextButton(onClick = { save(subject.trim(), value.trim(), date.trim(), note.trim()) }, enabled = subject.isNotBlank() && (value.toIntOrNull()?.let { it in 2..5 } == true)) { Text("Сохранить") } }, dismissButton = { TextButton(onClick = close) { Text("Отмена") } })
 }
 
 private fun average(grades: List<SchoolGrade>): String {
