@@ -27,7 +27,9 @@ object MySchoolInspector {
                 pm.getPackageInfo(PACKAGE_NAME, flags)
             }
         } catch (_: PackageManager.NameNotFoundException) {
-            return "Приложение «Моя школа» не найдено под package ID $PACKAGE_NAME.\n\nПроверь, что оно установлено. Никакие данные аккаунта не запрашивались."
+            return "Приложение «Моя школа» не найдено под package ID $PACKAGE_NAME.
+
+Проверь, что оно установлено. Никакие данные аккаунта не запрашивались."
         } catch (e: Exception) {
             return "Не удалось прочитать публичные сведения о приложении: ${e.javaClass.simpleName}: ${e.message ?: "ошибка"}"
         }
