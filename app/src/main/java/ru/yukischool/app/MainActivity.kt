@@ -87,7 +87,8 @@ fun YukiSchoolApp() {
     var tasks by remember { mutableStateOf(loadTasks(context)) }
     var grades by remember { mutableStateOf(loadGrades(context)) }
     var showTask by remember { mutableStateOf(false) }
-    var showGrade by remember { mutableStateOf(false) }\n    var showSyncDiagnostics by remember { mutableStateOf(false) }\n    var syncReport by remember { mutableStateOf("") }
+    var showGrade by remember { mutableStateOf(false) }\n    var showSyncDiagnostics by remember { mutableStateOf(false) }
+    var syncReport by remember { mutableStateOf("") }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         uris.forEach { uri -> runCatching { importFile(context, uri) } }
         files = loadFiles(context)
@@ -112,7 +113,8 @@ fun YukiSchoolApp() {
             }
         }) { padding ->
             when (tab) {
-                0 -> HomeScreen(Modifier.padding(padding), tasks, grades, files.size, { tab = 1 }) {\n                    syncReport = MySchoolInspector.buildReport(context)\n                    showSyncDiagnostics = true\n                }
+                0 -> HomeScreen(Modifier.padding(padding), tasks, grades, files.size, { tab = 1 }) {
+                    syncReport = MySchoolInspector.buildReport(context)\n                    showSyncDiagnostics = true\n                }
                 1 -> HomeworkScreen(Modifier.padding(padding), tasks, { showTask = true }) { item ->
                     tasks = tasks.map { if (it.id == item.id) it.copy(done = !it.done) else it }; saveTasks(context, tasks)
                 }
@@ -132,6 +134,23 @@ fun YukiSchoolApp() {
         if (showGrade) GradeDialog({ showGrade = false }) { subject, value, date, note ->
             grades = grades + SchoolGrade(System.currentTimeMillis(), subject, value, date, note); saveGrades(context, grades); showGrade = false
         }
+        if (showSyncDiagnostics) AlertDialog(
+            onDismissRequest = { showSyncDiagnostics = false },
+            title = { Text("Подключение к «Моей школе»") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Проверка читает только публичные сведения Android о приложении.")
+                    Text(syncReport, fontSize = 11.sp, color = Muted)
+                }
+            },
+            confirmButton = { TextButton(onClick = {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Yuki School diagnostics", syncReport))
+                showSyncDiagnostics = false
+            }) { Text("Скопировать отчёт") } },
+            dismissButton = { TextButton(onClick = { showSyncDiagnostics = false }) { Text("Закрыть") } },
+            containerColor = Panel
+        )
         }
     }
 }
