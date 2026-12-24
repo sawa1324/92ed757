@@ -1,37 +1,51 @@
 # Yuki School
 
-Yuki School is an Android-first personal school companion built with Kotlin and Jetpack Compose.
+Yuki School is a native Android school companion built with Kotlin and Jetpack Compose.
 
-## Version 1.0 scope
+## Current app functionality
 
 - Dark graphite interface with ice-blue and violet accents.
-- Personal homework list: add tasks, subject, due-date text, notes, mark completed.
-- Grade journal: add marks, dates and notes; calculate the average of entered marks.
-- Local document library: import files from Android's document picker or share attachments into the app; copy imported files into app-private storage and open them with another installed app.
-- Study helper handoff: compose a structured, step-by-step explanation prompt and share it to an installed AI assistant.
+- Homework list with manual creation, subject, due date, notes and completion state.
+- Grade journal with manually entered marks and average calculation.
+- Local document library with Android document picker and share-sheet file import.
+- Study-helper handoff to an installed AI assistant.
 
-## Important integration boundary
+## Official «Моя школа» API integration
 
-This version does **not** claim automatic synchronization with the government "Моя школа" service. It imports files only when the user explicitly shares or selects them. Grades and homework can be entered manually. Direct service synchronization must wait for an official, permitted API or integration route. The app does not request or store Gosuslugi passwords, session cookies, or access tokens.
+The app does not currently claim live synchronization with «Моя школа». The public technical material we located describes a REST Schedule resource used in the **opposite integration direction**: when a user enters «Моя школа», the federal system requests schedule and diary data from a regional education information system. The described regional API uses OAuth 2.0 `client_credentials` and a regional base URL. It is not documented there as a public student-facing API for arbitrary third-party mobile clients.
 
-## Technical
+Relevant public technical material:
+- FIC ТO methodical recommendations, Appendix 5, «REST API для запроса расписания и журнала»: https://xn--33-6kcadhwnl3cfdx.xn--p1ai/fgis-moya-shkola/instruktsii-i-vebinary/dlya-pedagogov/
+- Government regulation 1241, information exchange through API/SMEV and agreements: https://base.garant.ru/405000799/
+- Official «Моя школа» FAQ: https://myschool.eduprosvet.ru/support/faq/
 
-- Native Android application (not a WebView wrapper).
-- Kotlin, Jetpack Compose, Material 3.
-- minSdk 26, targetSdk 35.
-- Version name 1.0.0, version code 100.
-- GitHub Actions builds a debug APK on pushes to `main`.
+### Integration architecture added
+
+`app/src/main/java/ru/yukischool/app/integration/SchoolDiaryProvider.kt` defines:
+- A provider-neutral homework DTO and date-range query.
+- A `SchoolDiaryProvider` interface for connection state and homework retrieval.
+- Connection states for not configured, authorization required, connected and failed.
+- A narrow Yuki School backend contract for status, authorization and homework endpoints.
+
+This is an integration boundary, **not a live connector**. No official endpoint, credentials, or permission to access a regional system have been supplied. The Android APK must not contain a regional OAuth client secret. Once an authorized integration is granted, a server-side connector can implement this interface and keep those credentials on the server.
+
+### Security rules
+
+- Never ask for or store a Gosuslugi password.
+- Never extract session cookies/tokens from the official app or replay private app requests.
+- Never embed regional OAuth client secrets in the APK.
+- Only synchronize a student's records after an authorized identity/consent flow.
+- Keep local homework available offline and merge imported records by stable provider ID to avoid duplicates.
 
 ## Build
 
-Open the project in Android Studio and run the `app` configuration, or run:
+- Native Android app (not a WebView wrapper).
+- Kotlin, Jetpack Compose, Material 3.
+- minSdk 26, targetSdk 35.
+- GitHub Actions workflow publishes the debug APK as `yuki-school-debug`.
 
-```bash
-gradle assembleDebug
-```
-
-The CI artifact is named `yuki-school-debug` and is published after a successful workflow run.
+Run `gradle assembleDebug` from the project root.
 
 ## Privacy
 
-Homework, grades and imported files are stored locally in the app's private storage. No school credentials are collected. Uninstalling the app removes its private local data unless Android backup restores it.
+Homework, grades and imported files are currently stored in app-private local storage. No Gosuslugi credentials are collected.
