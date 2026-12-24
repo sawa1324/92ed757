@@ -26,7 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.FileProvider
+import androidx.core.content.FileProvider\nimport ru.yukischool.app.integration.MySchoolInspector
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -87,7 +87,7 @@ fun YukiSchoolApp() {
     var tasks by remember { mutableStateOf(loadTasks(context)) }
     var grades by remember { mutableStateOf(loadGrades(context)) }
     var showTask by remember { mutableStateOf(false) }
-    var showGrade by remember { mutableStateOf(false) }
+    var showGrade by remember { mutableStateOf(false) }\n    var showSyncDiagnostics by remember { mutableStateOf(false) }\n    var syncReport by remember { mutableStateOf("") }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         uris.forEach { uri -> runCatching { importFile(context, uri) } }
         files = loadFiles(context)
@@ -112,7 +112,7 @@ fun YukiSchoolApp() {
             }
         }) { padding ->
             when (tab) {
-                0 -> HomeScreen(Modifier.padding(padding), tasks, grades, files.size) { tab = 1 }
+                0 -> HomeScreen(Modifier.padding(padding), tasks, grades, files.size, { tab = 1 }) {\n                    syncReport = MySchoolInspector.buildReport(context)\n                    showSyncDiagnostics = true\n                }
                 1 -> HomeworkScreen(Modifier.padding(padding), tasks, { showTask = true }) { item ->
                     tasks = tasks.map { if (it.id == item.id) it.copy(done = !it.done) else it }; saveTasks(context, tasks)
                 }
@@ -158,7 +158,7 @@ private fun RegistrationScreen(onRegister: (String, String, String) -> Unit) {
 }
 
 @Composable
-private fun HomeScreen(modifier: Modifier, tasks: List<Homework>, grades: List<SchoolGrade>, fileCount: Int, openTasks: () -> Unit) {
+private fun HomeScreen(modifier: Modifier, tasks: List<Homework>, grades: List<SchoolGrade>, fileCount: Int, openTasks: () -> Unit, inspectSchool: () -> Unit) {
     LazyColumn(modifier.fillMaxSize().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(vertical = 18.dp)) {
         item { Text("ТВОЁ ПРОСТРАНСТВО", color = Muted, fontSize = 12.sp, letterSpacing = 2.sp) }
         item { Text("Разберёмся с учёбой?", fontSize = 27.sp, fontWeight = FontWeight.Bold) }
@@ -175,7 +175,7 @@ private fun HomeScreen(modifier: Modifier, tasks: List<Homework>, grades: List<S
                 Text("ОТКРЫТЬ ЗАДАНИЯ  →", color = Ice, fontWeight = FontWeight.Bold, fontSize = 12.sp)
             }
         } }
-        item { Text("Ближайшие дела", color = Muted, fontWeight = FontWeight.SemiBold) }
+        item {\n            Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().clickable { inspectSchool() }) {\n                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {\n                    Icon(Icons.Rounded.Sync, null, tint = Ice)\n                    Column(Modifier.weight(1f)) {\n                        Text("Подключить «Мою школу»", fontWeight = FontWeight.SemiBold)\n                        Text("Проверить доступные интерфейсы приложения", color = Muted, fontSize = 11.sp)\n                    }\n                    Icon(Icons.Rounded.ChevronRight, null, tint = Muted)\n                }\n            }\n        }\n        item { Text("Ближайшие дела", color = Muted, fontWeight = FontWeight.SemiBold) }
         if (tasks.none { !it.done }) item { Text("Пока всё свободно. Добавь первое задание.", color = Muted) }
         items(tasks.filter { !it.done }.take(3)) { Text("• ${it.subject}: ${it.title} · ${it.due.ifBlank { "без срока" }}", color = Color.White) }
     }
